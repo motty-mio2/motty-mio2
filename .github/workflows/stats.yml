@@ -1,0 +1,67 @@
+name: Generate GitHub Stats
+
+on:
+  schedule:
+    # 毎日午前0時 (JST 9時) に自動更新
+    - cron: "0 0 * * *"
+  workflow_dispatch: # 手動実行用
+
+permissions: {}
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # motty-mio2 と motty-lab に限定された安全なトークンを発行
+      - name: Generate GitHub App Token
+        id: app-token
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: read
+
+      # 1. 総合スタッツカードの生成
+      - name: Generate Main Stats
+        uses: stats-organization/github-readme-stats-action@2c498845f71017821efaad14293ebc736156ef21 # v2.1.0
+        with:
+          card: stats
+          options: >-
+            username=motty-mio2&
+            show_icons=true&
+            count_private=true&
+            theme=tokyonight&
+            hide_border=true&
+            border_radius=8
+          path: image/github-stats.svg
+          token: ${{ steps.app-token.outputs.token }}
+
+      # 2. トップ言語カードの生成
+      - name: Generate Top Langs
+        uses: stats-organization/github-readme-stats-action@2c498845f71017821efaad14293ebc736156ef21 # v2.1.0
+        with:
+          card: top-langs
+          options: >-
+            username=motty-mio2&
+            layout=compact&
+            langs_count=8&
+            theme=tokyonight&
+            hide_border=true&
+            border_radius=8
+          path: image/top-langs.svg
+          token: ${{ steps.app-token.outputs.token }}
+
+      # 3. 差分があればコミットして push
+      - name: Commit and Push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add image/github-stats.svg image/top-langs.svg
+          git commit -m "chore: update github stats cards [skip ci]" || exit 0
+          git push
