@@ -33,7 +33,7 @@ jobs:
         uses: stats-organization/github-readme-stats-action@v2.1.0
         with:
           card: top-langs
-          options: username=motty-mio2&layout=compact&langs_count=8&theme=tokyonight&hide_border=true&border_radius=8&exclude_repo=Pico_training,hapStak_Unified
+          options: username=motty-mio2&layout=compact&langs_count=8&theme=tokyonight&hide_border=true&border_radius=8&exclude_repo=Pico_training,hapStak_Unified,3T170_ProExmI,3T171_ProExamII
           path: image/top-langs.svg
           token: ${{ steps.app-token.outputs.token }}
 
