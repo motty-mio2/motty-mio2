@@ -1,4 +1,4 @@
-name: Generate GitHub Stats
+name: Generate GitHub Stats and Snake
 
 on:
   schedule:
@@ -28,41 +28,29 @@ jobs:
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           permission-contents: read
 
-      # 1. 総合スタッツカードの生成
-      - name: Generate Main Stats
-        uses: stats-organization/github-readme-stats-action@v2.1.0
-        with:
-          card: stats
-          options: >-
-            username=motty-mio2&
-            show_icons=true&
-            count_private=true&
-            theme=tokyonight&
-            hide_border=true&
-            border_radius=8
-          path: image/github-stats.svg
-          token: ${{ steps.app-token.outputs.token }}
-
-      # 2. トップ言語カードの生成
+      # 1. トップ言語カードの生成 (C言語マイコンコードを除外して本来のPython 1位に)
       - name: Generate Top Langs
         uses: stats-organization/github-readme-stats-action@v2.1.0
         with:
           card: top-langs
-          options: >-
-            username=motty-mio2&
-            layout=compact&
-            langs_count=8&
-            theme=tokyonight&
-            hide_border=true&
-            border_radius=8
+          options: username=motty-mio2&layout=compact&langs_count=8&theme=tokyonight&hide_border=true&border_radius=8&exclude_repo=Pico_training,hapStak_Unified
           path: image/top-langs.svg
           token: ${{ steps.app-token.outputs.token }}
+
+      # 2. 3,462件の草を活かしたスネークアニメーションの生成
+      - name: Generate Snake Animation
+        uses: Platane/snk/svg-only@v3.5.0
+        with:
+          github_user_name: motty-mio2
+          outputs: |
+            image/github-snake.svg
+            image/github-snake-dark.svg?palette=github-dark
 
       # 3. 差分があればコミットして push
       - name: Commit and Push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add image/github-stats.svg image/top-langs.svg
-          git commit -m "chore: update github stats cards [skip ci]" || exit 0
+          git add image/*.svg
+          git commit -m "chore: update stats and snake animation [skip ci]" || exit 0
           git push
